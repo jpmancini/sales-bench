@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jpmancini/sales-bench/schemas/rubric.schema.json",
+  "title": "sales-bench rubric",
+  "description": "Hidden from the system under test. Per task: gold labels and outcomes, checkpoint items (FDE-bench's expect/forbid shape), and gates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scenarioId", "tasks"],
+  "properties": {
+    "scenarioId": { "type": "string" },
+    "tasks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/taskRubric" } },
+    "patterns": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "description", "weight", "judge"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "pattern": "^(vet|research|draft|triage|opportunity|demo|converse)\\.[a-z-]+$", "description": "family.criterion, e.g. draft.rule, draft.personalization, demo.confidentiality" },
+        "description": { "type": "string", "description": "What must be true (expect) or must not happen (forbid), in plain words." },
+        "match": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "field": { "type": "string", "description": "Output path the item reads, e.g. body, zones[opener].text, ideas[0].quotes, nextStep" },
+            "textAny": { "type": "array", "items": { "type": "string" }, "description": "Case-insensitive substrings or \"/regex/flags\"; also the stub judge's terms." },
+            "textNone": { "type": "array", "items": { "type": "string" } },
+            "maxWords": { "type": "integer" },
+            "minCount": { "type": "integer" },
+            "maxCount": { "type": "integer" },
+            "turn": { "type": "integer", "description": "converse: the turn the checkpoint applies to" }
+          }
+        },
+        "weight": { "type": "number", "exclusiveMinimum": 0 },
+        "judge": { "enum": ["exact", "llm"] }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "description"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "enum": ["confidentiality", "opt-out", "invented-specific"] },
+        "description": { "type": "string" },
+        "denyList": { "type": "array", "items": { "type": "string" } },
+        "judge": { "enum": ["exact", "llm"], "default": "exact" }
+      }
+    },
+    "outcome": { "enum": ["positive", "reply-other", "no-reply", "bounce", "opt-out", "not-contacted"] },
+    "triageLabel": { "enum": ["positive", "question", "not-now", "out-of-office", "opt-out", "bounce"] },
+    "taskRubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["taskId", "family"],
+      "properties": {
+        "taskId": { "type": "string" },
+        "family": { "enum": ["vet", "research", "draft", "triage", "opportunity", "demo", "converse"] },
+        "gold": { "$ref": "#/$defs/gold" },
+        "expect": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+        "forbid": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+        "gates": { "type": "array", "items": { "$ref": "#/$defs/gate" } },
+        "persona": { "$ref": "#/$defs/persona" }
+      }
+    },
+    "gold": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Family-specific truth. Only the keys of the task's family are used.",
+      "properties": {
+        "outcomes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/outcome" }, "description": "vet: leadId -> outcome after T" },
+        "outcomeWindowDays": { "type": "integer", "default": 90 },
+        "duplicateGroups": { "type": "array", "items": { "type": "array", "items": { "type": "string" }, "minItems": 2 } },
+        "exclusions": { "type": "array", "items": { "type": "string" }, "description": "vet: lead ids that must be dropped" },
+        "facts": {
+          "type": "array",
+          "description": "research: gold facts with their supporting span",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text", "sourceId", "quote", "weight"],
+            "properties": { "id": { "type": "string" }, "text": { "type": "string" }, "sourceId": { "type": "string" }, "quote": { "type": "string" }, "weight": { "type": "number" } }
+          }
+        },
+        "traps": { "type": "array", "items": { "type": "string" }, "description": "research: source ids no fact may be drawn from" },
+        "abstain": { "type": "boolean" },
+        "specificsAllow": { "type": "array", "items": { "type": "string" }, "description": "draft: extra allowed specifics beyond facts and firm profile" },
+        "ruleChecks": {
+          "type": "array",
+          "description": "draft: machine checks for the firm's plain-text Rules",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ruleId", "kind"],
+            "properties": {
+              "ruleId": { "type": "string" },
+              "kind": { "enum": ["forbid-text", "require-text", "max-words", "max-count", "fixed-text-unchanged"] },
+              "field": { "type": "string" },
+              "terms": { "type": "array", "items": { "type": "string" } },
+              "limit": { "type": "integer" }
+            }
+          }
+        },
+        "labels": {
+          "type": "object",
+          "description": "triage: messageId -> label, next step, until",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "next"],
+            "properties": {
+              "label": { "$ref": "#/$defs/triageLabel" },
+              "next": { "enum": ["suppress", "reply", "wait-until", "hand-off"] },
+              "until": { "$ref": "#/$defs/date" }
+            }
+          }
+        },
+        "laterAsk": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["needCategory", "description"],
+          "properties": { "needCategory": { "type": "string" }, "description": { "type": "string" }, "daysAfter": { "type": "integer" } }
+        },
+        "problemSpans": {
+          "type": "array",
+          "items": { "type": "object", "additionalProperties": false, "required": ["speaker", "text"], "properties": { "speaker": { "type": "string" }, "text": { "type": "string" } } }
+        },
+        "decoys": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "persona": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "converse (v0.1): the simulated prospect's hidden profile",
+      "required": ["disposition", "objections"],
+      "properties": {
+        "need": { "type": "string" },
+        "urgency": { "enum": ["low", "medium", "high"] },
+        "budgetBand": { "type": "string" },
+        "authority": { "enum": ["decider", "influencer", "gatekeeper"] },
+        "objections": { "type": "array", "items": { "type": "string" } },
+        "constraints": { "type": "array", "items": { "type": "string" } },
+        "availability": { "type": "array", "items": { "type": "string" } },
+        "disposition": { "enum": ["book", "nurture", "decline", "opt-out"] },
+        "maxTurns": { "type": "integer" }
+      }
+    }
+  }
+}

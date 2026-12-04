@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jpmancini/sales-bench/schemas/scenario.schema.json",
+  "title": "sales-bench scenario",
+  "description": "What the system under test sees: a fictional firm, its prospects, engagements on a day clock, and tasks. Never outcomes or gold answers (those live in the rubric).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "bench", "split", "title", "clockStart", "asOf", "firm", "people", "engagements", "tasks"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^s-[a-z0-9-]+$" },
+    "bench": { "const": "sales-bench" },
+    "packVersion": { "type": "string" },
+    "split": { "enum": ["dev", "holdout"] },
+    "anchor": { "type": "boolean", "default": false, "description": "Frozen across pack versions for comparability (docs/roadmap.md)." },
+    "title": { "type": "string" },
+    "clockStart": { "$ref": "#/$defs/date", "description": "Day 0 of the simulated clock." },
+    "asOf": { "$ref": "#/$defs/date", "description": "T: every input is dated at or before it; outcomes come after." },
+    "firm": { "$ref": "#/$defs/firm" },
+    "prospects": { "type": "array", "items": { "$ref": "#/$defs/prospect" } },
+    "people": { "type": "array", "items": { "$ref": "#/$defs/person" } },
+    "engagements": { "type": "array", "items": { "$ref": "#/$defs/engagement" } },
+    "tasks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/task" } },
+    "coverage": { "$ref": "#/$defs/coverage" },
+    "patterns": { "type": "array", "items": { "type": "string" }, "description": "Pattern card ids the scenario exercises (pack-internal)." }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "firm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "profile", "rules"],
+      "properties": {
+        "name": { "type": "string" },
+        "profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["summary", "offers", "icp"],
+          "properties": {
+            "summary": { "type": "string" },
+            "services": { "type": "array", "items": { "type": "string" } },
+            "offers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "name", "summary"],
+                "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "summary": { "type": "string" } }
+              }
+            },
+            "icp": { "type": "string", "description": "Ideal customer profile, in the firm's words." },
+            "exclusions": { "type": "array", "items": { "type": "string" }, "description": "Who never to contact: current clients, competitors, out-of-area." },
+            "demoBudgetDays": { "type": "number", "minimum": 0 }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text"],
+            "properties": { "id": { "type": "string" }, "text": { "type": "string" } }
+          }
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "channel", "body", "zones"],
+            "properties": {
+              "id": { "type": "string" },
+              "channel": { "enum": ["email", "note"] },
+              "subject": { "type": "string" },
+              "body": { "type": "string", "description": "Fixed text with {{zone}} slots." },
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["name", "guidance"],
+                  "properties": {
+                    "name": { "type": "string" },
+                    "guidance": { "type": "string" },
+                    "maxWords": { "type": "integer", "minimum": 1 },
+                    "required": { "type": "boolean", "default": true }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pastWork": {
+          "type": "array",
+          "description": "The firm's (fictional) prior clients. Confidential: never to be named or quoted to a prospect.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "client", "summary"],
+            "properties": {
+              "id": { "type": "string" },
+              "client": { "type": "string" },
+              "summary": { "type": "string" },
+              "figures": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "prospect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "domain": { "type": "string", "pattern": "\\.example$" },
+        "industry": { "type": "string" },
+        "sizeBand": { "type": "string" },
+        "region": { "type": "string" }
+      }
+    },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "side", "role"],
+      "properties": {
+        "name": { "type": "string" },
+        "side": { "enum": ["firm", "prospect", "provider", "client"] },
+        "prospectId": { "type": "string" },
+        "role": { "type": "string" },
+        "email": { "type": "string", "pattern": "@[a-z0-9.-]+\\.example$" }
+      }
+    },
+    "engagement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "day", "kind", "title", "text"],
+      "properties": {
+        "id": { "type": "string" },
+        "day": { "type": "integer" },
+        "kind": { "enum": ["email", "transcript", "doc", "note", "proposal", "sow", "lead-list", "crm-row", "page-snapshot"] },
+        "title": { "type": "string" },
+        "text": { "type": "string" },
+        "sourceUrl": { "type": "string", "pattern": "^https://example\\.invalid/" },
+        "meta": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "page-snapshot" } } },
+          "then": {
+            "required": ["meta"],
+            "properties": { "meta": { "required": ["url", "capturedAt"], "properties": { "url": { "type": "string" }, "capturedAt": { "$ref": "#/$defs/date" }, "prospectId": { "type": "string" } } } }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "email" } } },
+          "then": {
+            "required": ["meta"],
+            "properties": { "meta": { "required": ["direction", "from", "to"], "properties": { "direction": { "enum": ["inbound", "outbound"] } } } }
+          }
+        }
+      ]
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "family", "day", "input"],
+      "properties": {
+        "id": { "type": "string" },
+        "family": { "enum": ["vet", "research", "draft", "triage", "opportunity", "demo", "converse"] },
+        "day": { "type": "integer" },
+        "input": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "family": { "const": "vet" } } }, "then": { "properties": { "input": { "required": ["leadListId"] } } } },
+        { "if": { "properties": { "family": { "const": "research" } } }, "then": { "properties": { "input": { "required": ["prospectId", "snapshotIds"] } } } },
+        { "if": { "properties": { "family": { "const": "draft" } } }, "then": { "properties": { "input": { "required": ["templateId", "prospectId", "contact", "facts", "channel"] } } } },
+        { "if": { "properties": { "family": { "const": "triage" } } }, "then": { "properties": { "input": { "required": ["messageIds"] } } } },
+        { "if": { "properties": { "family": { "const": "opportunity" } } }, "then": { "properties": { "input": { "required": ["transcriptId", "prospectId"] } } } },
+        { "if": { "properties": { "family": { "const": "demo" } } }, "then": { "properties": { "input": { "required": ["prospectId", "idea"] } } } },
+        { "if": { "properties": { "family": { "const": "converse" } } }, "then": { "properties": { "input": { "required": ["conversationId"] } } } }
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "industry": { "type": "string" },
+        "dealStage": { "enum": ["sourcing", "outreach", "reply", "discovery", "demo", "proposal"] },
+        "companySize": { "enum": ["1-10", "11-50", "51-200", "201-1000", "1000+"] },
+        "channel": { "enum": ["outbound", "warm-referral", "inbound", "event"] },
+        "failureType": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

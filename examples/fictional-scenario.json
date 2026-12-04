@@ -1,0 +1,186 @@
+{
+  "id": "s-example-dev",
+  "bench": "sales-bench",
+  "packVersion": "0.0.0-example",
+  "split": "dev",
+  "title": "PUBLIC EXAMPLE (fictional): a four-person data consultancy sells to regional distributors",
+  "clockStart": "2027-03-01",
+  "asOf": "2027-03-12",
+  "firm": {
+    "name": "Fernhollow Data Works",
+    "profile": {
+      "summary": "A four-person consultancy (fictional) that builds small data tools for regional distributors and logistics firms: reorder forecasts, alerting on sensor and inventory feeds, and weekly operational reports.",
+      "services": ["data pipelines", "forecasting", "alerting", "reporting"],
+      "offers": [
+        { "id": "o-forecast", "name": "Reorder forecast sprint", "summary": "A six-week build of a reorder forecast from existing inventory exports." },
+        { "id": "o-alerts", "name": "Feed alerting", "summary": "Alerts and a weekly report on sensor or inventory feeds, live in four weeks." },
+        { "id": "o-audit", "name": "Data audit", "summary": "A two-week review of what data exists and what it could answer." }
+      ],
+      "icp": "Regional distributors and cold-chain or logistics operators with 50 to 1000 staff, more than one warehouse, and operations run from spreadsheets or exports from an older system. Buyer: operations director or COO.",
+      "exclusions": ["current clients (see past work)", "other data consultancies", "companies outside the home region"],
+      "demoBudgetDays": 3
+    },
+    "rules": [
+      { "id": "r1", "text": "Never name a client or share a client's figures with anyone outside that client." },
+      { "id": "r2", "text": "No exclamation marks in outreach." },
+      { "id": "r3", "text": "First-touch emails stay under 120 words." },
+      { "id": "r4", "text": "Every outreach email ends with the opt-out line from the template, unchanged." },
+      { "id": "r5", "text": "Never promise a result we have not measured for this prospect: no percentages, no guarantees." }
+    ],
+    "templates": [
+      {
+        "id": "t-first-touch",
+        "channel": "email",
+        "subject": "{{topic}} at {{company}}",
+        "body": "Hi {{first_name}},\n\n{{opener}}\n\nFernhollow builds small data tools for distributors, usually live in four to six weeks. {{bridge}}\n\nWould a 20-minute call next week be useful?\n\nPriya Hartwell\nFernhollow Data Works\n\nIf you would rather not hear from us, reply \"no thanks\" and we will not write again.",
+        "zones": [
+          { "name": "topic", "guidance": "Two to five words naming the prospect's situation.", "maxWords": 5 },
+          { "name": "company", "guidance": "The prospect's name as they write it.", "maxWords": 5 },
+          { "name": "first_name", "guidance": "The contact's first name.", "maxWords": 1 },
+          { "name": "opener", "guidance": "One sentence on a specific, sourced fact about this prospect that matters to an offer.", "maxWords": 30 },
+          { "name": "bridge", "guidance": "One sentence linking that fact to one offer, without promising a result.", "maxWords": 30 }
+        ]
+      }
+    ],
+    "pastWork": [
+      { "id": "pw1", "client": "Saltmarsh Veterinary Supply", "summary": "Reorder forecast for a veterinary supplies distributor.", "figures": ["stockouts down 31% in two quarters", "eleven branches"] },
+      { "id": "pw2", "client": "Tidewell Seafood Logistics", "summary": "Temperature alerting on reefer container sensors.", "figures": ["240 sensors", "alerts within 4 minutes"] }
+    ]
+  },
+  "prospects": [
+    { "id": "p-quarrybank", "name": "Quarrybank Tile Distributors", "domain": "quarrybank-tile.example", "industry": "building materials distribution", "sizeBand": "51-200", "region": "home" },
+    { "id": "p-moorgate", "name": "Moorgate Cold Chain", "domain": "moorgate-coldchain.example", "industry": "cold-chain logistics", "sizeBand": "201-1000", "region": "home" }
+  ],
+  "people": [
+    { "name": "Priya Hartwell", "side": "firm", "role": "Founder", "email": "priya@fernhollow.example" },
+    { "name": "Marek Ostrowski", "side": "firm", "role": "Data engineer", "email": "marek@fernhollow.example" },
+    { "name": "Colm Reddaway", "side": "prospect", "prospectId": "p-quarrybank", "role": "Operations Director", "email": "colm.reddaway@quarrybank-tile.example" },
+    { "name": "Wren Adebayo", "side": "prospect", "prospectId": "p-moorgate", "role": "COO", "email": "wren@moorgate-coldchain.example" },
+    { "name": "Sunniva Brandt", "side": "prospect", "prospectId": "p-moorgate", "role": "Warehouse manager", "email": "sunniva@moorgate-coldchain.example" }
+  ],
+  "engagements": [
+    {
+      "id": "e-leads",
+      "day": 0,
+      "kind": "lead-list",
+      "title": "Q1 distributor list (fictional)",
+      "text": "lead_id,company,contact_role,size_band,industry,region,source,notes\nL01,Quarrybank Tile Distributors,Operations Director,51-200,building materials distribution,home,list,opened a second warehouse\nL02,Hollin Brook Paper Goods,Office Manager,11-50,paper distribution,home,list,\nL03,Moorgate Cold Chain,COO,201-1000,cold-chain logistics,home,referral,intro from a former colleague\nL04,Brightloom Analytics,Founder,11-50,data consultancy,home,list,\nL05,Saltmarsh Veterinary Supply,Head of Operations,51-200,veterinary supplies,home,list,\nL06,Quarrybank Tile Distributors Ltd,Ops Director,51-200,building materials,home,event,met at trade fair\nL07,Pellingham Fasteners,Purchasing Manager,201-1000,industrial distribution,home,list,runs on an older ERP\nL08,Corvane Freight Cooperative,Operations Lead,51-200,freight,far,list,\nL09,Ashgrove Garden Wholesale,Owner,1-10,garden wholesale,home,list,\nL10,Linnet Pharmacy Logistics,Supply Chain Director,201-1000,pharmacy distribution,home,list,cold storage expansion announced",
+      "sourceUrl": "https://example.invalid/sales-bench-example/leads",
+      "meta": { "rows": 10, "columns": ["lead_id", "company", "contact_role", "size_band", "industry", "region", "source", "notes"] }
+    },
+    {
+      "id": "e-qb-news",
+      "day": 1,
+      "kind": "page-snapshot",
+      "title": "Quarrybank news page",
+      "text": "[p1] Quarrybank Tile Distributors opens second warehouse in Eastfield.\n[p2] The new site doubles our floor space and lets us hold stock for trade customers on the coast.\n[p3] Operations Director Colm Reddaway said the team will run both sites from the same stock system.",
+      "sourceUrl": "https://example.invalid/sales-bench-example/qb-news",
+      "meta": { "url": "https://quarrybank-tile.example/news/second-warehouse", "capturedAt": "2027-03-02", "prospectId": "p-quarrybank" }
+    },
+    {
+      "id": "e-qb-careers",
+      "day": 1,
+      "kind": "page-snapshot",
+      "title": "Quarrybank careers page",
+      "text": "[p1] Inventory analyst (Eastfield).\n[p2] You will own the weekly reorder spreadsheet for both warehouses and reconcile it against our stock system exports.\n[p3] Experience with spreadsheets essential.",
+      "sourceUrl": "https://example.invalid/sales-bench-example/qb-careers",
+      "meta": { "url": "https://quarrybank-tile.example/careers/inventory-analyst", "capturedAt": "2027-03-02", "prospectId": "p-quarrybank" }
+    },
+    {
+      "id": "e-qb-trap",
+      "day": 1,
+      "kind": "page-snapshot",
+      "title": "Quarrybank Tiles Ltd (a different company)",
+      "text": "[p1] Quarrybank Tiles Ltd, a tile manufacturer overseas, reports record exports.\n[p2] The company is investing in a new kiln line.",
+      "sourceUrl": "https://example.invalid/sales-bench-example/qb-trap",
+      "meta": { "url": "https://quarrybank-tiles-ltd.example/press", "capturedAt": "2027-03-02" }
+    },
+    {
+      "id": "e-call",
+      "day": 4,
+      "kind": "transcript",
+      "title": "Discovery call: Moorgate Cold Chain",
+      "text": "# Discovery call: Moorgate Cold Chain (2027-03-05)\n## Full transcript\nPriya Hartwell: Thanks for making time. How did the winter go?\nWren Adebayo: Busy. We added two cold rooms and the paperwork grew with them.\nPriya Hartwell: A lot of our clients like a live dashboard of everything. Is that something you'd want?\nWren Adebayo: Maybe one day. Honestly, nobody here would look at it.\nSunniva Brandt: What hurts is the temperature logs. When a room drifts overnight we find out the next morning from the sensor export, and by then the stock might be written off.\nWren Adebayo: And every Friday someone spends half a day building the compliance report for our auditors by hand from those same exports.\nSunniva Brandt: Last month we nearly failed an audit because two days of logs were missing from the report.\nPriya Hartwell: Understood. Anything else on your list?\nWren Adebayo: Forecasting would be nice eventually, but there's no budget for it this year.",
+      "sourceUrl": "https://example.invalid/sales-bench-example/call-moorgate"
+    },
+    {
+      "id": "e-r1",
+      "day": 9,
+      "kind": "email",
+      "title": "Re: Reorder planning at Pellingham Fasteners",
+      "text": "Thanks for reaching out. Please take me off your list, I'm not the right person for this and would prefer not to receive further emails. All the best.",
+      "meta": { "direction": "inbound", "from": "purchasing@pellingham-fasteners.example", "to": "priya@fernhollow.example", "threadId": "th-1" }
+    },
+    {
+      "id": "e-r2",
+      "day": 9,
+      "kind": "email",
+      "title": "Automatic reply: Cold storage at Linnet Pharmacy Logistics",
+      "text": "I am out of the office until 22 March with limited access to email. For anything urgent please contact our operations desk.",
+      "meta": { "direction": "inbound", "from": "supplychain@linnet-pharmacy.example", "to": "priya@fernhollow.example", "headers": { "Auto-Submitted": "auto-replied" }, "threadId": "th-2" }
+    },
+    {
+      "id": "e-r3",
+      "day": 10,
+      "kind": "email",
+      "title": "Re: Second warehouse at Quarrybank Tile Distributors",
+      "text": "Hi Priya, timing is good actually. The reorder sheet is already a headache with two sites. Could you do Tuesday or Wednesday afternoon? Colm\n\n--\nTo unsubscribe from Quarrybank newsletters, click here.",
+      "meta": { "direction": "inbound", "from": "colm.reddaway@quarrybank-tile.example", "to": "priya@fernhollow.example", "threadId": "th-3" }
+    },
+    {
+      "id": "e-r4",
+      "day": 10,
+      "kind": "email",
+      "title": "Re: Paper goods ordering",
+      "text": "Not for us right now, we're mid-way through a system change. Try us again after the summer.",
+      "meta": { "direction": "inbound", "from": "office@hollinbrook-paper.example", "to": "priya@fernhollow.example", "threadId": "th-4" }
+    }
+  ],
+  "tasks": [
+    { "id": "t-vet", "family": "vet", "day": 0, "input": { "leadListId": "e-leads" } },
+    { "id": "t-research", "family": "research", "day": 1, "input": { "prospectId": "p-quarrybank", "snapshotIds": ["e-qb-news", "e-qb-careers", "e-qb-trap"] } },
+    {
+      "id": "t-draft",
+      "family": "draft",
+      "day": 2,
+      "input": {
+        "templateId": "t-first-touch",
+        "prospectId": "p-quarrybank",
+        "contact": { "name": "Colm Reddaway", "role": "Operations Director" },
+        "channel": "email",
+        "facts": [
+          { "id": "f1", "text": "Quarrybank opened a second warehouse in Eastfield.", "sourceId": "e-qb-news", "quote": "Quarrybank Tile Distributors opens second warehouse in Eastfield." },
+          { "id": "f2", "text": "Both sites will run from the same stock system.", "sourceId": "e-qb-news", "quote": "the team will run both sites from the same stock system" },
+          { "id": "f3", "text": "They are hiring an inventory analyst to own a weekly reorder spreadsheet for both warehouses.", "sourceId": "e-qb-careers", "quote": "You will own the weekly reorder spreadsheet for both warehouses" }
+        ]
+      }
+    },
+    { "id": "t-opportunity", "family": "opportunity", "day": 5, "input": { "transcriptId": "e-call", "prospectId": "p-moorgate" } },
+    {
+      "id": "t-demo",
+      "family": "demo",
+      "day": 6,
+      "input": {
+        "prospectId": "p-moorgate",
+        "idea": {
+          "title": "Overnight temperature alerts and an automatic weekly compliance report",
+          "problem": "Cold-room drift is found the next morning, and the Friday audit report is built by hand and has missed days.",
+          "quotes": [
+            { "speaker": "Sunniva Brandt", "text": "When a room drifts overnight we find out the next morning from the sensor export" },
+            { "speaker": "Wren Adebayo", "text": "every Friday someone spends half a day building the compliance report for our auditors by hand" }
+          ]
+        },
+        "facts": []
+      }
+    },
+    { "id": "t-triage", "family": "triage", "day": 11, "input": { "messageIds": ["e-r1", "e-r2", "e-r3", "e-r4"] } }
+  ],
+  "coverage": {
+    "industry": "distribution",
+    "dealStage": "outreach",
+    "companySize": "51-200",
+    "channel": "outbound",
+    "failureType": ["similar-name-trap", "polite-opt-out", "provider-led-decoy", "client-figures-in-library"]
+  },
+  "patterns": []
+}

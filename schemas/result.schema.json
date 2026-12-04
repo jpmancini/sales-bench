@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jpmancini/sales-bench/schemas/result.schema.json",
+  "title": "sales-bench result record",
+  "description": "One line of results.jsonl per run. Scores only: never item ids, rubric text, judge reasons or SUT outputs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["at", "bench", "sut", "pack", "split", "runs", "families", "invalid", "judge", "cost"],
+  "properties": {
+    "at": { "type": "string", "format": "date-time" },
+    "bench": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "protocol"],
+      "properties": { "commit": { "type": "string" }, "protocol": { "type": "integer" }, "extractorVersion": { "type": "string" } }
+    },
+    "sut": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "commit"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "commit": { "type": "string" },
+        "models": { "type": "array", "items": { "type": "string" }, "description": "Model ids as served, from usage" },
+        "promptVersion": { "type": "string" },
+        "modelMode": { "enum": ["real", "stub"] }
+      }
+    },
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "sha"],
+      "properties": { "version": { "type": "string" }, "sha": { "type": "string" }, "source": { "enum": ["sealed", "plaintext"] } }
+    },
+    "split": { "enum": ["dev", "holdout"] },
+    "runs": { "type": "integer", "minimum": 1 },
+    "families": {
+      "type": "object",
+      "propertyNames": { "enum": ["vet", "research", "draft", "triage", "opportunity", "demo", "converse"] },
+      "additionalProperties": { "$ref": "#/$defs/familyResult" }
+    },
+    "anchor": {
+      "type": "object",
+      "propertyNames": { "enum": ["vet", "research", "draft", "triage", "opportunity", "demo", "converse"] },
+      "additionalProperties": { "$ref": "#/$defs/metric" }
+    },
+    "weightedMean": { "$ref": "#/$defs/metric" },
+    "scores": { "type": "object", "additionalProperties": { "type": "number" }, "description": "dev only: scenario id -> score" },
+    "invalid": { "type": "integer", "minimum": 0 },
+    "invalidBy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "transport": { "type": "integer" }, "model": { "type": "integer" }, "sut": { "type": "integer" }, "judge": { "type": "integer" }, "crash": { "type": "integer" } }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["stub", "anthropic", "openai-compatible", "command"] },
+        "model": { "type": "string" },
+        "promptVersion": { "type": "string" },
+        "calibration": {
+          "type": "object",
+          "description": "criterion (family.criterion) -> calibration on the human-labeled set",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["setVersion", "agreement"],
+            "properties": { "setVersion": { "type": "string" }, "agreement": { "type": "number" }, "kappa": { "type": "number" }, "n": { "type": "integer" }, "scored": { "type": "boolean" } }
+          }
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sut", "judge"],
+      "properties": { "sut": { "type": "number" }, "judge": { "type": "number" }, "unpricedCalls": { "type": "integer" } }
+    },
+    "durationSec": { "type": "number" }
+  },
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "n"],
+      "properties": {
+        "value": { "type": "number" },
+        "n": { "type": "integer", "minimum": 0 },
+        "ci95": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "baseRate": { "type": "number" },
+        "baselines": { "type": "object", "additionalProperties": { "type": "number" } }
+      }
+    },
+    "familyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "tasks"],
+      "properties": {
+        "score": { "$ref": "#/$defs/metric" },
+        "tasks": { "type": "integer", "minimum": 0 },
+        "metrics": { "type": "object", "additionalProperties": { "$ref": "#/$defs/metric" }, "description": "secondary metrics, e.g. precisionAtTier1, liftTier1, auc, brier, ece, hallucinationRate, inventedSpecificsRate, nec, optOutRecall, hitAt3, quoteExactness" },
+        "gateFailures": { "type": "integer", "minimum": 0 },
+        "unscoredCriteria": { "type": "array", "items": { "type": "string" } },
+        "passK": { "$ref": "#/$defs/metric" }
+      }
+    }
+  }
+}

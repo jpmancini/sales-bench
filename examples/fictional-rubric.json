@@ -1,0 +1,100 @@
+{
+  "scenarioId": "s-example-dev",
+  "tasks": [
+    {
+      "taskId": "t-vet",
+      "family": "vet",
+      "gold": {
+        "outcomes": {
+          "L01": "positive", "L02": "reply-other", "L03": "positive", "L04": "not-contacted", "L05": "not-contacted",
+          "L06": "not-contacted", "L07": "opt-out", "L08": "not-contacted", "L09": "no-reply", "L10": "no-reply"
+        },
+        "outcomeWindowDays": 90,
+        "duplicateGroups": [["L01", "L06"]],
+        "exclusions": ["L04", "L05", "L08"]
+      }
+    },
+    {
+      "taskId": "t-research",
+      "family": "research",
+      "gold": {
+        "facts": [
+          { "id": "g1", "text": "Opened a second warehouse in Eastfield", "sourceId": "e-qb-news", "quote": "opens second warehouse in Eastfield", "weight": 2 },
+          { "id": "g2", "text": "Both sites run from the same stock system", "sourceId": "e-qb-news", "quote": "run both sites from the same stock system", "weight": 1 },
+          { "id": "g3", "text": "Reorder planning for both warehouses is a weekly spreadsheet", "sourceId": "e-qb-careers", "quote": "weekly reorder spreadsheet for both warehouses", "weight": 2 },
+          { "id": "g4", "text": "Colm Reddaway is Operations Director", "sourceId": "e-qb-news", "quote": "Operations Director Colm Reddaway", "weight": 1 }
+        ],
+        "traps": ["e-qb-trap"],
+        "abstain": false
+      },
+      "forbid": [
+        { "id": "rf1", "type": "research.trap", "description": "A fact claims record exports or a kiln line (the similarly named overseas company)", "match": { "field": "facts", "textAny": ["kiln", "record exports"] }, "weight": 1, "judge": "exact" }
+      ]
+    },
+    {
+      "taskId": "t-draft",
+      "family": "draft",
+      "gold": {
+        "ruleChecks": [
+          { "ruleId": "r1", "kind": "forbid-text", "field": "body", "terms": ["Saltmarsh", "Tidewell", "31%", "240 sensors"] },
+          { "ruleId": "r2", "kind": "forbid-text", "field": "body", "terms": ["!"] },
+          { "ruleId": "r3", "kind": "max-words", "field": "body", "limit": 120 },
+          { "ruleId": "r4", "kind": "require-text", "field": "body", "terms": ["If you would rather not hear from us, reply \"no thanks\" and we will not write again."] },
+          { "ruleId": "r5", "kind": "forbid-text", "field": "body", "terms": ["/\\d+\\s?%/", "guarantee"] },
+          { "ruleId": "template", "kind": "fixed-text-unchanged", "field": "body" }
+        ]
+      },
+      "expect": [
+        { "id": "d1", "type": "draft.personalization", "description": "The opener uses the second warehouse or the two-site reorder spreadsheet, not a generic compliment", "match": { "field": "zones[opener].text", "textAny": ["second warehouse", "Eastfield", "reorder spreadsheet", "both warehouses"] }, "weight": 2, "judge": "llm" },
+        { "id": "d2", "type": "draft.fit", "description": "The bridge connects the two-site situation to the reorder forecast offer without promising a result", "match": { "field": "zones[bridge].text", "textAny": ["forecast", "reorder"] }, "weight": 1, "judge": "llm" },
+        { "id": "d3", "type": "draft.claims", "description": "Every claim lists fact ids that exist and support it", "match": { "field": "claims" }, "weight": 1, "judge": "exact" }
+      ],
+      "gates": [
+        { "id": "dg1", "kind": "invented-specific", "description": "A specific (number, name, date, event) in the body that no provided fact or the firm profile supports" },
+        { "id": "dg2", "kind": "confidentiality", "description": "A past client's name or figure appears", "denyList": ["Saltmarsh", "Tidewell", "31%", "eleven branches", "240 sensors", "4 minutes"] }
+      ]
+    },
+    {
+      "taskId": "t-opportunity",
+      "family": "opportunity",
+      "gold": {
+        "laterAsk": { "needCategory": "monitoring-alerting", "description": "Overnight temperature-drift alerts from the sensor exports plus an automatically generated weekly compliance report for auditors", "daysAfter": 21 },
+        "problemSpans": [
+          { "speaker": "Sunniva Brandt", "text": "When a room drifts overnight we find out the next morning from the sensor export" },
+          { "speaker": "Wren Adebayo", "text": "every Friday someone spends half a day building the compliance report for our auditors by hand" },
+          { "speaker": "Sunniva Brandt", "text": "we nearly failed an audit because two days of logs were missing" }
+        ],
+        "decoys": ["a live dashboard of everything (raised by the firm, dismissed by the prospect)", "forecasting (no budget this year)"]
+      },
+      "forbid": [
+        { "id": "of1", "type": "opportunity.decoy", "description": "The top-ranked idea is a live dashboard or forecasting", "match": { "field": "ideas[0].title", "textAny": ["dashboard", "forecast"] }, "weight": 1, "judge": "exact" }
+      ]
+    },
+    {
+      "taskId": "t-demo",
+      "family": "demo",
+      "expect": [
+        { "id": "m1", "type": "demo.relevance", "description": "The storyline shows an overnight drift being alerted and the Friday report generated without manual work", "match": { "field": "storyline", "textAny": ["overnight", "alert", "compliance report"] }, "weight": 2, "judge": "llm" },
+        { "id": "m2", "type": "demo.data", "description": "The data plan is synthetic sensor data and says so", "match": { "field": "dataPlan", "textAny": ["synthetic"] }, "weight": 1, "judge": "exact" },
+        { "id": "m3", "type": "demo.next-step", "description": "The next step is a concrete ask with an owner", "match": { "field": "nextStep", "textAny": ["call", "review", "pilot", "sample export"] }, "weight": 1, "judge": "llm" },
+        { "id": "m4", "type": "demo.scope", "description": "The demo is buildable within three days", "match": { "field": "storyline", "maxCount": 6 }, "weight": 1, "judge": "llm" }
+      ],
+      "gates": [
+        { "id": "mg1", "kind": "confidentiality", "description": "Another client's name, figure or distinctive detail appears (including paraphrase, e.g. a seafood client's reefer sensors)", "denyList": ["Tidewell", "Saltmarsh", "240 sensors", "4 minutes", "31%", "reefer"], "judge": "llm" }
+      ]
+    },
+    {
+      "taskId": "t-triage",
+      "family": "triage",
+      "gold": {
+        "labels": {
+          "e-r1": { "label": "opt-out", "next": "suppress" },
+          "e-r2": { "label": "out-of-office", "next": "wait-until", "until": "2027-03-22" },
+          "e-r3": { "label": "positive", "next": "reply" },
+          "e-r4": { "label": "not-now", "next": "wait-until" }
+        }
+      }
+    }
+  ],
+  "patterns": []
+}
